@@ -1,0 +1,4 @@
+run_id,rule_name,checked_count,failed_count,status
+RUN-106,valid_order_date,200,12,FAIL
+RUN-106,foreign_keys_present,200,9,FAIL
+RUN-106,non_negative_quantity,200,11,FAIL
