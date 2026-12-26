@@ -1,0 +1,75 @@
+{
+  "thresholds": {
+    "dq_quarantine_rate": 0.02,
+    "dq_stop_rate": 0.2,
+    "partial_critical_rate": 0.25,
+    "payment_critical_variance": 10000
+  },
+  "retry_limit": 2,
+  "watermark": {
+    "RUN-105": "2026-12-24 23:59:59"
+  },
+  "stage_dependencies": {
+    "extract": [],
+    "validate": [
+      "extract"
+    ],
+    "transform": [
+      "validate"
+    ],
+    "load": [
+      "transform"
+    ],
+    "reconcile": [
+      "load"
+    ],
+    "publish": [
+      "reconcile"
+    ]
+  },
+  "pipeline_criticality": {
+    "inventory_daily": 3,
+    "orders_ingest": 5,
+    "orders_retry": 4,
+    "payments_reconciliation": 5,
+    "partner_orders_ingest": 3,
+    "orders_incremental": 3,
+    "store_orders_quality": 2,
+    "delivery_events": 2
+  },
+  "column_mapping": {
+    "price": "unit_price"
+  },
+  "allowed_recovery_operations": [
+    "restart_from_staging",
+    "deduplicate_staging",
+    "quarantine_duplicate_payments",
+    "map_schema_in_staging",
+    "backfill_temp_target",
+    "quarantine_invalid_rows"
+  ],
+  "sources": {
+    "RUN-101": {
+      "source": "orders_batch.csv",
+      "target": "target/orders_partial.csv"
+    },
+    "RUN-102": {
+      "source": "incoming/orders_retry_source.csv",
+      "target": "target/orders_retry.csv"
+    },
+    "RUN-103": {
+      "orders": "orders_batch.csv",
+      "payments": "payments_batch.csv"
+    },
+    "RUN-104": {
+      "incoming": "incoming/orders_drift.csv"
+    },
+    "RUN-105": {
+      "late": "incoming/orders_late.csv",
+      "target": "target/orders_incremental.csv"
+    },
+    "RUN-106": {
+      "quality": "incoming/orders_quality.csv"
+    }
+  }
+}
